@@ -941,6 +941,19 @@ const HEADROOM_DB = 3;
 const PEAK_DECAY_DB_PER_SEC = 4;
 const FLOOR_DB = -50;
 
+/**
+ * Kan de browser het geluid van een live stream meten? WebKit levert voor een stream in een <audio>-element alleen nullen aan
+ * de analyser. Op een iPhone of iPad is elke browser WebKit: 'none' (geen meting, de visualizer beweegt op zijn eigen ritme).
+ * Safari op de Mac: 'check' (meten, en na een paar seconden alleen nullen toch het eigen ritme). Overig: 'measure'.
+ */
+export function spectrumMode(nav = globalThis.navigator) {
+  const ua = String(nav?.userAgent || '');
+  const iPadAsMac = nav?.platform === 'MacIntel' && Number(nav?.maxTouchPoints) > 1;
+  if (/iPad|iPhone|iPod/.test(ua) || iPadAsMac) return 'none';
+  if (/Safari\//.test(ua) && !/Chrome|Chromium|CriOS|FxiOS|Edg|OPR|Android/.test(ua)) return 'check';
+  return 'measure';
+}
+
 export class SpectrumAnalyser {
   constructor(audioContext, source) {
     this.analyser = audioContext.createAnalyser();
@@ -957,6 +970,7 @@ export class SpectrumAnalyser {
     this.bandStart = new Int32Array(BANDS);
     this.bandEnd = new Int32Array(BANDS);
     this.lastUpdate = 0;
+    this.silentSeconds = 0;   // hoe lang de browser al alleen nullen levert (Safari meet een live stream niet)
     this.computeBands();
   }
 
@@ -977,6 +991,11 @@ export class SpectrumAnalyser {
   /** Meet het geluid van dit moment. `dt` is de tijd sinds de vorige meting in seconden. */
   update(dt) {
     this.analyser.getFloatTimeDomainData(this.time);
+    let silent = true;
+    for (let i = 0; i < this.time.length; i++) {
+      if (this.time[i] !== 0) { silent = false; break; }
+    }
+    this.silentSeconds = silent ? this.silentSeconds + dt : 0;
     const offset = this.time.length - N;
     for (let i = 0; i < N; i++) {
       this.re[i] = this.time[offset + i] * this.hann[i];
@@ -1001,6 +1020,7 @@ export class SpectrumAnalyser {
   reset() {
     this.peak.fill(FLOOR_DB);
     this.bands.fill(0);
+    this.silentSeconds = 0;
   }
 
   fft() {

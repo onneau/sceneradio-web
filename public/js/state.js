@@ -38,7 +38,8 @@ export const VIS_DEFAULTS = {
   coverSize: 'small',       // small | medium | large
   coverPosition: 'default', // default | left | center | right
   coverInPlayer: false,     // hoes in de speler
-  artistPhoto: false        // foto van de artiest als er geen hoes is
+  artistPhoto: false,       // foto van de artiest als er geen hoes is
+  tuner: true               // de tuner (FM en DAB+) onder in de speler, met de bediening
 };
 export const DIM_DELAY_SECONDS = 30;
 export const DIM_LEVEL = 0.8;
@@ -58,7 +59,8 @@ export function coerceVis(raw) {
     coverSize: pick(v.coverSize, ['small', 'medium', 'large'], VIS_DEFAULTS.coverSize),
     coverPosition: pick(v.coverPosition, ['default', 'left', 'center', 'right'], VIS_DEFAULTS.coverPosition),
     coverInPlayer: flag(v.coverInPlayer, VIS_DEFAULTS.coverInPlayer),
-    artistPhoto: flag(v.artistPhoto, VIS_DEFAULTS.artistPhoto)
+    artistPhoto: flag(v.artistPhoto, VIS_DEFAULTS.artistPhoto),
+    tuner: flag(v.tuner, VIS_DEFAULTS.tuner)
   };
 }
 
@@ -84,6 +86,7 @@ export const state = {
   visualizer: readJson('ew.visualizer', true),
   vis: coerceVis(readJson('ew.vis', {})),
   slogans: coerceSlogans(readJson('ew.slogans', null)), // null = de standaardslogans
+  band: readJson('ew.band', 'fm') === 'dab' ? 'dab' : 'fm', // de band van de tuner: fm | dab (alleen in deze browser bewaard)
   art: null, // { image, url, kind } van het huidige nummer, of null
   user: null // { name, role: 'admin' | 'user' } als er is ingelogd, anders null
 };
@@ -117,6 +120,13 @@ export function setSlogans(list) {
   const same = clean && clean.length === DEFAULT_SLOGANS.length && clean.every((s, i) => s === DEFAULT_SLOGANS[i]);
   state.slogans = same ? null : clean;
   writeJson('ew.slogans', state.slogans);
+  update({});
+}
+
+/** De band van de tuner kiezen (FM of DAB+). */
+export function setBand(band) {
+  state.band = band === 'dab' ? 'dab' : 'fm';
+  writeJson('ew.band', state.band);
   update({});
 }
 

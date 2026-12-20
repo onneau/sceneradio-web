@@ -3,7 +3,7 @@ import { h, icon, replace, toast, copyText, initials } from '../dom.js';
 import { api } from '../api.js';
 import { state, subscribe, update, writeJson, setVis, setSlogans, addFavorites, activeSlogans } from '../state.js';
 import { sync, logout, logoutEverywhere, changePassword } from '../account.js';
-import { visualizerChanged, setVolume } from '../player.js';
+import { visualizerChanged, setVolume, equalizerMeasures } from '../player.js';
 import { tr, locale, langSetting, setLangSetting } from '../i18n.js';
 import { BRAND, composeText, TIME_TOKEN, MAX_SLOGANS, MAX_SLOGAN_LENGTH } from '../brand.js';
 import { makeBackup, parseBackup, fileName } from '../backup.js';
@@ -195,8 +195,9 @@ export function createSettingsView() {
       controlRow(tr('Koperkleur', 'Copper color'), copperHints[vis.copperMode],
         segmented('copper', tr('Koperkleur', 'Copper color'), [['off', tr('Uit', 'Off')], ['subtle', tr('Subtiel', 'Subtle')], ['all', tr('Alle kleuren', 'All colors')]], vis.copperMode, (v) => setVis({ copperMode: v }))),
       toggleRow('sparkle', tr('Fonkelende sterren', 'Sparkling stars'), tr('De sterren flikkeren zacht en af en toe fonkelt er een met een kruisje.', 'The stars twinkle softly and now and then one sparkles with a cross of light.'), vis.sparkling, (on) => setVis({ sparkling: on })),
-      controlRow(tr('Gevoeligheid equalizer', 'Equalizer sensitivity'), tr('Lager = rustiger: alleen de pieken komen hoog.', 'Lower = calmer: only the peaks go high.'), h('div', { class: 'sliderbox' }, sensitivity, sensitivityText)),
+      controlRow(tr('Gevoeligheid equalizer', 'Equalizer sensitivity'), equalizerMeasures() ? tr('Lager = rustiger: alleen de pieken komen hoog.', 'Lower = calmer: only the peaks go high.') : tr('Op een iPhone of iPad kan de browser het geluid niet meten: de equalizer beweegt daar op een eigen ritme.', 'On an iPhone or iPad the browser cannot measure the sound: the equalizer moves to its own rhythm there.'), h('div', { class: 'sliderbox' }, sensitivity, sensitivityText)),
       toggleRow('dim', tr('Dimmen na 30 seconden', 'Dim after 30 seconds'), tr('Naar 80 %, tik of beweeg om weer helder te maken.', 'To 80 %, tap or move to brighten again.'), vis.dim, (on) => setVis({ dim: on })),
+      toggleRow('tuner', tr('Tuner in de speler', 'Tuner in the player'), tr('Een radio-tuner met draaiknop, FM en DAB+ onder in de speler; elke zender heeft een vaste frequentie. Hij verschijnt met de bediening.', 'A radio tuner with a tuning knob, FM and DAB+ at the bottom of the player; every station has a fixed frequency. It appears with the controls.'), vis.tuner, (on) => setVis({ tuner: on })),
       toggleRow('cover', tr('Hoes in de visualizer', 'Cover in the visualizer'),
         coversOn ? tr('Van het nummer dat speelt (MusicBrainz), geen verzamelalbums.', 'Of the song that is playing (MusicBrainz), no compilation albums.') : tr('Staat uit op de server (COVERS=false).', 'Turned off on the server (COVERS=false).'),
         vis.cover && coversOn, (on) => setVis({ cover: on }), !coversOn),

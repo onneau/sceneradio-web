@@ -6,6 +6,7 @@ import { AmigaRenderer, loadFonts, logicalSize, scrollText } from '../visualizer
 import { tr } from '../i18n.js';
 import { BRAND } from '../brand.js';
 import { onActivity } from '../activity.js';
+import { createTuner } from './tuner.js';
 
 let renderer = null;
 let fontsFailed = false;
@@ -63,12 +64,15 @@ export function createPlayerPanel() {
   const fullButton = h('button', { class: 'hud-btn fs', type: 'button', hidden: !document.fullscreenEnabled, onclick: toggleFullScreen }, icon('fullscreen', 24));
   const choose = h('button', { class: 'btn f cta', type: 'button', onclick: () => { location.hash = 'zenders'; } });
   const hint = h('div', { class: 'hud-hint' });
+  const tuner = createTuner();
   const bottom = h('div', { class: 'hud-bottom' },
+    hint,
     errorBox,
+    tuner.el,
     h('div', { class: 'bar2' }, now, h('div', { class: 'ctl' }, prev, big, next), h('div', { class: 'vol' }, icon('vol', 22), volume, volumeText)));
 
   // De bediening ligt over het beeld en verdwijnt na HUD_HIDE_SECONDS zonder beweging, tik of toets (alleen tijdens het spelen).
-  const hud = h('div', { class: 'hud' }, menuButton, fullButton, hint, choose, bottom);
+  const hud = h('div', { class: 'hud' }, menuButton, fullButton, choose, bottom);
   const panel = h('aside', { class: 'pp' }, visBox, hud);
 
   const stillLogo = { id: null, node: null };
@@ -149,7 +153,10 @@ export function createPlayerPanel() {
     const size = logicalSize(width / height);
     renderer.resize(size.width, size.height);
   }
-  new ResizeObserver(fit).observe(visWrap);
+  new ResizeObserver(() => {
+    tuner.fit(visWrap.clientWidth, visWrap.clientHeight);
+    fit();
+  }).observe(visWrap);
 
   function render() {
     const station = currentStation();
@@ -210,6 +217,7 @@ export function createPlayerPanel() {
     .catch(() => {
       fontsFailed = true;
       render();
+      requestAnimationFrame(frame);   // de tuner en het dimmen lopen ook zonder visualizer
     });
 
   // Dimmen: na DIM_DELAY_SECONDS zonder aanraking, beweging of toets zakt de helderheid van de visualizer naar DIM_LEVEL.
@@ -233,8 +241,10 @@ export function createPlayerPanel() {
   function frame() {
     requestAnimationFrame(frame);
     checkDim();
-    if (!renderer || !state.visualizer || document.hidden || panel.offsetParent === null) return;
+    if (document.hidden || panel.offsetParent === null) return;
     const t = (performance.now() - startTime) / 1000;
+    if (!panel.classList.contains('hud-off')) tuner.frame(t);   // de wijzer en de naald bewegen alleen als je ze ziet
+    if (!renderer || !state.visualizer) return;
     const station = currentStation();
     const playing = state.status === 'playing';
     const levels = getLevels(t);

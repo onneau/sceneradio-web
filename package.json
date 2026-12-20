@@ -1,6 +1,6 @@
 {
   "name": "sceneradio-web",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "SceneRadio as a web app: listen to Dutch radio with an Amiga visualizer, in one Docker container.",
   "type": "module",
   "private": true,

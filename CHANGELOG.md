@@ -7,6 +7,26 @@ Release, and the web app shows them under Settings at "Update available", in the
 Per versie een kopje `## <versienummer>` met een opsomming, in twee talen. De GitHub Action zet de regels in de GitHub
 Release, en de webapp toont ze onder Instellingen bij "Update beschikbaar", in de taal van de bezoeker.
 
+## 1.3.0
+### English
+- New: tuner in the player. Below the copper bars is a tuning dial in a 1970s hi-fi style with a metal knob, a signal meter and a choice between FM and DAB+. Every station gets a fixed frequency on each band, derived from its name (the same as in the Android app). Turn the knob (also with the mouse wheel or the arrow keys), drag or tap the dial: the station starts playing as soon as the pointer rests for a moment. The arrows next to the knob jump to the previous and the next station on the dial. The frequencies are for show only: the stations still play over the internet
+- New: Settings > Display > "Tuner in the player" turns the tuner off. The chosen band (FM or DAB+) is remembered per browser
+- Improved: the keyboard hints now sit at the top of the screen so they do not end up behind the tuner
+
+### Nederlands
+- Nieuw: tuner in de speler. Onder de koperbalken staat een afstemschaal in jaren-70 hifi-stijl met een metalen draaiknop, een signaalmeter en een keuze tussen FM en DAB+. Elke zender krijgt op elke band een vaste frequentie, afgeleid van de naam (dezelfde als in de Android-app). Draai aan de knop (ook met het muiswiel of de pijltjestoetsen), sleep of tik op de schaal: de zender begint te spelen zodra de wijzer even stilstaat. De pijltjes naast de knop springen naar de vorige en de volgende zender op de schaal. De frequenties zijn alleen voor de sier: de zenders spelen gewoon via internet
+- Nieuw: Instellingen > Weergave > "Tuner in de speler" zet de tuner uit. De gekozen band (FM of DAB+) wordt per browser onthouden
+- Verbeterd: de toetsenbordtips staan nu boven in beeld, zodat ze niet achter de tuner komen te zitten
+
+## 1.2.1
+### English
+- Fixed: on an iPhone or iPad (in any browser) the equalizer did not move, because Safari does not let a page measure the sound of a live stream. It now moves to its own rhythm there and the stream plays directly. Settings → Equalizer sensitivity says so on those devices
+- Improved: Safari on the Mac switches to that same rhythm if it only measures zeros for a few seconds
+
+### Nederlands
+- Opgelost: op een iPhone of iPad (in elke browser) bewoog de equalizer niet, omdat Safari een pagina het geluid van een live stream niet laat meten. De equalizer beweegt daar nu op een eigen ritme en de stream speelt rechtstreeks. Onder Instellingen staat bij Gevoeligheid equalizer dat het daar een eigen ritme is
+- Verbeterd: Safari op de Mac schakelt over op datzelfde ritme als hij na een paar seconden alleen nullen meet
+
 ## 1.2.0
 ### English
 - New: logging in with your own account. If you set `ADMIN_PASSWORD`, logging in is required (the administrator logs in as `admin`) and the administrator creates the accounts for others under Users. Without `ADMIN_PASSWORD` nothing changes

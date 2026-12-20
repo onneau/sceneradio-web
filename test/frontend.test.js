@@ -89,6 +89,9 @@ test('slogans: grenzen en standaardlijst', async () => {
   assert.deepEqual(coerceSlogans(['  a  ', '', '   ', 'b']), ['a', 'b']);
   assert.equal(coerceSlogans(null), null); // geen eigen lijst: de standaardslogans gelden
   assert.equal(coerceVis({}).copperMode, 'off');
+  assert.equal(coerceVis({}).tuner, true, 'de tuner staat standaard aan');
+  assert.equal(coerceVis({ tuner: false }).tuner, false);
+  assert.equal(coerceVis({ tuner: 'nee' }).tuner, true, 'een onbekende waarde wordt de standaard');
 });
 
 test('visualizer: {tijd} wordt de lokale tijd, in 24- of 12-uurs notatie', async () => {
@@ -315,4 +318,47 @@ test('account: wijzigingen in de sleutels van het account roepen de bewaar-haak 
   writeJson('ew.iets-anders', 1);
   assert.deepEqual(seen, SYNCED_KEYS);
   setSyncHook(() => {});
+});
+
+test('equalizer: iPhone en iPad meten niet, Safari op de Mac controleert, de rest meet', async () => {
+  const { spectrumMode } = await load('visualizer');
+  const nav = (userAgent, platform = '', maxTouchPoints = 0) => ({ userAgent, platform, maxTouchPoints });
+  const safariIphone = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1';
+  const chromeIphone = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/130.0.6723.90 Mobile/15E148 Safari/604.1';
+  const firefoxIphone = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) FxiOS/131.0 Mobile/15E148 Safari/605.1.15';
+  const safariMac = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15';
+  assert.equal(spectrumMode(nav(safariIphone, 'iPhone', 5)), 'none');
+  assert.equal(spectrumMode(nav(chromeIphone, 'iPhone', 5)), 'none'); // elke iPhone-browser is WebKit
+  assert.equal(spectrumMode(nav(firefoxIphone, 'iPhone', 5)), 'none');
+  assert.equal(spectrumMode(nav(safariMac, 'MacIntel', 5)), 'none'); // iPad in bureaubladweergave
+  assert.equal(spectrumMode(nav(safariMac, 'MacIntel', 0)), 'check'); // Safari op een echte Mac
+  assert.equal(spectrumMode(nav('Mozilla/5.0 (X11; CrOS x86_64 14541.0.0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36', 'Linux x86_64')), 'measure');
+  assert.equal(spectrumMode(nav('Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36', 'Linux armv81', 5)), 'measure');
+  assert.equal(spectrumMode(nav('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36 Edg/130.0.0.0', 'MacIntel', 0)), 'measure');
+  assert.equal(spectrumMode(nav('Mozilla/5.0 (X11; Linux x86_64; rv:131.0) Gecko/20100101 Firefox/131.0', 'Linux x86_64')), 'measure');
+  assert.equal(spectrumMode(undefined), 'measure'); // geen navigator: gewoon proberen
+});
+
+test('equalizer: de analyser telt hoe lang er alleen nullen binnenkomen', async () => {
+  const { SpectrumAnalyser } = await load('visualizer');
+  let silent = true;
+  const context = {
+    sampleRate: 48000,
+    createAnalyser: () => ({
+      fftSize: 0,
+      smoothingTimeConstant: 0,
+      getFloatTimeDomainData(samples) { for (let i = 0; i < samples.length; i++) samples[i] = silent ? 0 : 0.3 * Math.sin(i / 7); }
+    })
+  };
+  const analyser = new SpectrumAnalyser(context, { connect() {} });
+  for (let i = 0; i < 10; i++) analyser.update(0.5);
+  assert.ok(analyser.silentSeconds >= 4.9, 'na 5 seconden alleen nullen weet de speler dat er niets te meten valt');
+  silent = false;
+  const levels = analyser.update(0.1);
+  assert.equal(analyser.silentSeconds, 0, 'echt geluid zet de teller terug');
+  assert.equal(levels.length, 24);
+  silent = true;
+  analyser.update(1);
+  analyser.reset();
+  assert.equal(analyser.silentSeconds, 0, 'pauze of een nieuwe zender begint opnieuw');
 });

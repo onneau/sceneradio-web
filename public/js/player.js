@@ -1,7 +1,7 @@
 // De speler: speelt de stream van een zender af via de server (zodat ook http-streams werken), houdt de
 // verbinding in leven, haalt de titel (artiest - titel) op en regelt de knoppen van het toestel/de browser.
 import { state, update, writeJson, currentStation } from './state.js';
-import { SpectrumAnalyser } from './visualizer.js';
+import { SpectrumAnalyser, spectrumMode } from './visualizer.js';
 import { splitTitle } from './title.js';
 import { tr, lang } from './i18n.js';
 import { BRAND } from './brand.js';
@@ -19,9 +19,15 @@ let wantPlaying = false;
 let lastLevelTime = 0;
 
 const MAX_RETRIES = 3;
+const SILENT_AFTER = 4;           // seconden met alleen nullen waarna Safari op de Mac het eigen ritme krijgt
+const mode = spectrumMode();      // 'measure', 'check' (Safari op de Mac) of 'none' (iPhone en iPad)
+
+/** Meet de pagina het geluid echt? Op een iPhone of iPad niet: daar beweegt de equalizer op een eigen ritme. */
+export const equalizerMeasures = () => mode !== 'none';
 
 function ensureAnalyser() {
-  if (analyser || analyserFailed || !state.visualizer) return;
+  // Op een iPhone of iPad is meten onmogelijk; de stream speelt dan rechtstreeks, zonder Web Audio ertussen.
+  if (analyser || analyserFailed || !state.visualizer || mode === 'none') return;
   try {
     const Context = window.AudioContext || window.webkitAudioContext;
     audioContext = new Context();
@@ -43,7 +49,10 @@ export function getLevels(now) {
   }
   const dt = Math.min(0.1, Math.max(0.001, now - lastLevelTime));
   lastLevelTime = now;
-  return analyser.update(dt);
+  const levels = analyser.update(dt);
+  // null = de visualizer beweegt op zijn eigen ritme.
+  if (mode === 'check' && analyser.silentSeconds > SILENT_AFTER) return null;
+  return levels;
 }
 
 function setMediaSession() {
