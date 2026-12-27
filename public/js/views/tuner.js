@@ -1,9 +1,11 @@
-// De tuner (Idee 46): een glazen schaal met wijzer, een metalen draaiknop, een naaldmeter voor de "signaalsterkte" en een FM/DAB+-keuze.
-// Hij staat boven de onderbalk van de speler en verschijnt en verdwijnt met de bediening. Elke zender heeft een vaste frequentie
+// De tuner (Idee 46 en 47): een glazen schaal met wijzer, een metalen draaiknop, een naaldmeter voor de "signaalsterkte" en een FM/DAB+-keuze.
+// Hij is een keuze voor de afspeelbediening (Instellingen > Weergave): hij komt in de plaats van de knoppen vorige, afspelen/pauze en volgende,
+// boven de onderbalk van de speler, en verschijnt en verdwijnt met de bediening. Elke zender heeft een vaste frequentie
 // (zie dial.js); aan de knop draaien, over de schaal slepen of de pijltjes gebruiken stemt af, en een halve seconde later speelt die zender.
+// De drukknop in het midden van de draaiknop pauzeert en hervat.
 import { h } from '../dom.js';
 import { state, subscribe, setBand, currentStation } from '../state.js';
-import { play } from '../player.js';
+import { play, toggle } from '../player.js';
 import { tr } from '../i18n.js';
 import {
   DAB_BLOCKS, DAB_PER_BLOCK, FM_SLOTS, SETTLE_MS, buildTable, nearestIndex, seekFrom, turnKnob, knobDegrees,
@@ -126,6 +128,15 @@ function buildKnob() {
   return { kn, rot };
 }
 
+/** Het teken op de drukknop: twee streepjes (speelt of verbindt) of een driehoek (gepauzeerd). */
+function capGlyph(playing) {
+  const fill = '#2a2c33';
+  return s('svg', { viewBox: '0 0 14 14', width: 14, height: 14, 'aria-hidden': 'true' },
+    playing
+      ? [s('rect', { x: 2.5, y: 1.5, width: 3.2, height: 11, rx: 0.6, fill }), s('rect', { x: 8.3, y: 1.5, width: 3.2, height: 11, rx: 0.6, fill })]
+      : s('path', { d: 'M3.4 1.4 12 7 3.4 12.6Z', fill }));
+}
+
 function arrowIcon(direction) {
   const d = direction < 0 ? 'M15 5v14L6 12z' : 'M9 5v14l9-7z';
   return s('svg', { viewBox: '0 0 24 24', fill: 'currentColor', 'aria-hidden': 'true' }, s('path', { d }));
@@ -161,11 +172,12 @@ export function createTuner() {
   const next = h('button', { class: 'tn-arrow r', type: 'button', onclick: () => seek(1) }, arrowIcon(1));
   const { kn, rot } = buildKnob();
   const knob = h('div', { class: 'tn-knob', role: 'slider', tabindex: '0', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': '50' }, kn);
+  const cap = h('button', { class: 'tn-cap', type: 'button', onclick: toggle });   // de drukknop in het midden van de draaiknop
   const nameText = h('div', { class: 'n' });
   const freqText = h('div', { class: 'g' });
   const dial = h('div', { class: 'tn', role: 'group' },
     h('div', { class: 'tn-bands' }, bandButtons.fm, bandButtons.dab), lamp, glass,
-    h('div', { class: 'tn-row' }, vu, prev, knob, next, h('div', { class: 'tn-stn' }, nameText, freqText)));
+    h('div', { class: 'tn-row' }, vu, prev, knob, cap, next, h('div', { class: 'tn-stn' }, nameText, freqText)));
   const el = h('div', { class: 'tuner' }, dial);
   glass.append(pointer);
 
@@ -310,7 +322,7 @@ export function createTuner() {
   // ---------------------------------------------------------------- tekenen
 
   function render() {
-    el.hidden = !state.vis.tuner;
+    el.hidden = state.vis.controls !== 'tuner';
     if (el.hidden) return;
     band = state.band;
     const { entries, byId } = table();
@@ -328,6 +340,14 @@ export function createTuner() {
     prev.setAttribute('aria-label', tr('Vorige zender op de schaal', 'Previous station on the dial'));
     next.setAttribute('aria-label', tr('Volgende zender op de schaal', 'Next station on the dial'));
     knob.setAttribute('aria-label', tr('Afstemknop', 'Tuning knob'));
+    const playing = state.status === 'playing' || state.status === 'loading';
+    const glyph = playing ? 'pause' : 'play';
+    if (cap.getAttribute('data-glyph') !== glyph) {
+      cap.setAttribute('data-glyph', glyph);
+      cap.replaceChildren(capGlyph(playing));
+    }
+    cap.classList.toggle('busy', state.status === 'loading');   // amber ring terwijl er verbonden wordt
+    cap.setAttribute('aria-label', playing ? tr('Pauze', 'Pause') : tr('Afspelen', 'Play'));
     meter.label.textContent = tr('Signaalsterkte', 'Signal strength');
     meter.caption.textContent = tr('SIGNAAL', 'SIGNAL');
     // De zender die speelt is veranderd (lijst, vorige/volgende, een andere band) of de lijst is nieuw: de wijzer glijdt erheen,

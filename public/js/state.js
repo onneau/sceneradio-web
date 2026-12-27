@@ -39,7 +39,7 @@ export const VIS_DEFAULTS = {
   coverPosition: 'default', // default | left | center | right
   coverInPlayer: false,     // hoes in de speler
   artistPhoto: false,       // foto van de artiest als er geen hoes is
-  tuner: true               // de tuner (FM en DAB+) onder in de speler, met de bediening
+  controls: 'buttons'       // de afspeelbediening in de speler: buttons = vorige, afspelen/pauze, volgende; tuner = de tuner (FM en DAB+) in plaats van de knoppen
 };
 export const DIM_DELAY_SECONDS = 30;
 export const DIM_LEVEL = 0.8;
@@ -60,7 +60,7 @@ export function coerceVis(raw) {
     coverPosition: pick(v.coverPosition, ['default', 'left', 'center', 'right'], VIS_DEFAULTS.coverPosition),
     coverInPlayer: flag(v.coverInPlayer, VIS_DEFAULTS.coverInPlayer),
     artistPhoto: flag(v.artistPhoto, VIS_DEFAULTS.artistPhoto),
-    tuner: flag(v.tuner, VIS_DEFAULTS.tuner)
+    controls: pick(v.controls, ['buttons', 'tuner'], VIS_DEFAULTS.controls)
   };
 }
 

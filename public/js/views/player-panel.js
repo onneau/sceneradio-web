@@ -161,6 +161,7 @@ export function createPlayerPanel() {
   function render() {
     const station = currentStation();
     panel.setAttribute('aria-label', tr('Speler', 'Player'));
+    panel.classList.toggle('ctl-tuner', state.vis.controls === 'tuner');   // de tuner komt in de plaats van de knoppen
     menuButton.setAttribute('aria-label', tr('Menu: zenders en instellingen', 'Menu: stations and settings'));
     fullButton.setAttribute('aria-label', document.fullscreenElement ? tr('Volledig scherm verlaten', 'Exit full screen') : tr('Volledig scherm', 'Full screen'));
     prev.setAttribute('aria-label', tr('Vorige zender', 'Previous station'));

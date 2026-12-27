@@ -7,6 +7,17 @@ Release, and the web app shows them under Settings at "Update available", in the
 Per versie een kopje `## <versienummer>` met een opsomming, in twee talen. De GitHub Action zet de regels in de GitHub
 Release, en de webapp toont ze onder Instellingen bij "Update beschikbaar", in de taal van de bezoeker.
 
+## 1.4.0
+### English
+- New: Settings > Display > "Playback controls": choose between the standard buttons (previous station, play/pause, next station) and the tuner. The tuner then takes the place of the buttons. The default is the standard buttons
+- New: the middle of the tuning knob is a push button with an engraved symbol: tap it to pause or resume. An amber ring lights up around it while connecting. The rim of the knob stays for tuning
+- Improved: the "Tuner in the player" switch (1.9.0) is replaced by this choice. Whoever wants to keep the tuner picks it once under Playback controls
+
+### Nederlands
+- Nieuw: Instellingen > Weergave > "Afspeelbediening": kies tussen de standaard knoppen (vorige zender, afspelen/pauze, volgende zender) en de tuner. De tuner komt dan in de plaats van de knoppen. De beginstand zijn de standaard knoppen
+- Nieuw: in het midden van de draaiknop zit een drukknop met een gegraveerd teken: tik erop om te pauzeren of te hervatten. Tijdens het verbinden brandt er een amber ring omheen. De rand van de knop blijft voor afstemmen
+- Verbeterd: de schakelaar "Tuner in de speler" (1.9.0) is vervangen door deze keuze. Wie de tuner wil houden, kiest hem één keer onder Afspeelbediening
+
 ## 1.3.0
 ### English
 - New: tuner in the player. Below the copper bars is a tuning dial in a 1970s hi-fi style with a metal knob, a signal meter and a choice between FM and DAB+. Every station gets a fixed frequency on each band, derived from its name (the same as in the Android app). Turn the knob (also with the mouse wheel or the arrow keys), drag or tap the dial: the station starts playing as soon as the pointer rests for a moment. The arrows next to the knob jump to the previous and the next station on the dial. The frequencies are for show only: the stations still play over the internet

@@ -177,6 +177,10 @@ export function createSettingsView() {
       subtle: tr('Subtiel laat de balken langzaam verkleuren.', 'Subtle lets the bars change color slowly.'),
       all: tr('Alle kleuren laat de balken in een minuut door de hele regenboog lopen.', 'All colors lets the bars run through the whole rainbow in a minute.')
     };
+    const controlsHints = {
+      buttons: tr('De knoppen vorige zender, afspelen/pauze en volgende zender.', 'The buttons previous station, play/pause and next station.'),
+      tuner: tr('Een radio-tuner met draaiknop (FM en DAB+) in plaats van de knoppen; elke zender heeft een vaste frequentie. Tik op het midden van de knop om te pauzeren.', 'A radio tuner with a tuning knob (FM and DAB+) instead of the buttons; every station has a fixed frequency. Tap the middle of the knob to pause.')
+    };
     const sensitivity = h('input', {
       type: 'range', min: '50', max: '150', step: '5', value: String(Math.round(vis.eqSensitivity * 100)), 'data-k': 'eq',
       'aria-label': tr('Gevoeligheid equalizer', 'Equalizer sensitivity'),
@@ -197,7 +201,8 @@ export function createSettingsView() {
       toggleRow('sparkle', tr('Fonkelende sterren', 'Sparkling stars'), tr('De sterren flikkeren zacht en af en toe fonkelt er een met een kruisje.', 'The stars twinkle softly and now and then one sparkles with a cross of light.'), vis.sparkling, (on) => setVis({ sparkling: on })),
       controlRow(tr('Gevoeligheid equalizer', 'Equalizer sensitivity'), equalizerMeasures() ? tr('Lager = rustiger: alleen de pieken komen hoog.', 'Lower = calmer: only the peaks go high.') : tr('Op een iPhone of iPad kan de browser het geluid niet meten: de equalizer beweegt daar op een eigen ritme.', 'On an iPhone or iPad the browser cannot measure the sound: the equalizer moves to its own rhythm there.'), h('div', { class: 'sliderbox' }, sensitivity, sensitivityText)),
       toggleRow('dim', tr('Dimmen na 30 seconden', 'Dim after 30 seconds'), tr('Naar 80 %, tik of beweeg om weer helder te maken.', 'To 80 %, tap or move to brighten again.'), vis.dim, (on) => setVis({ dim: on })),
-      toggleRow('tuner', tr('Tuner in de speler', 'Tuner in the player'), tr('Een radio-tuner met draaiknop, FM en DAB+ onder in de speler; elke zender heeft een vaste frequentie. Hij verschijnt met de bediening.', 'A radio tuner with a tuning knob, FM and DAB+ at the bottom of the player; every station has a fixed frequency. It appears with the controls.'), vis.tuner, (on) => setVis({ tuner: on })),
+      controlRow(tr('Afspeelbediening', 'Playback controls'), controlsHints[vis.controls],
+        segmented('controls', tr('Afspeelbediening', 'Playback controls'), [['buttons', tr('Standaard knoppen', 'Standard buttons')], ['tuner', tr('Tuner', 'Tuner')]], vis.controls, (v) => setVis({ controls: v }))),
       toggleRow('cover', tr('Hoes in de visualizer', 'Cover in the visualizer'),
         coversOn ? tr('Van het nummer dat speelt (MusicBrainz), geen verzamelalbums.', 'Of the song that is playing (MusicBrainz), no compilation albums.') : tr('Staat uit op de server (COVERS=false).', 'Turned off on the server (COVERS=false).'),
         vis.cover && coversOn, (on) => setVis({ cover: on }), !coversOn),

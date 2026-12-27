@@ -89,9 +89,12 @@ test('slogans: grenzen en standaardlijst', async () => {
   assert.deepEqual(coerceSlogans(['  a  ', '', '   ', 'b']), ['a', 'b']);
   assert.equal(coerceSlogans(null), null); // geen eigen lijst: de standaardslogans gelden
   assert.equal(coerceVis({}).copperMode, 'off');
-  assert.equal(coerceVis({}).tuner, true, 'de tuner staat standaard aan');
-  assert.equal(coerceVis({ tuner: false }).tuner, false);
-  assert.equal(coerceVis({ tuner: 'nee' }).tuner, true, 'een onbekende waarde wordt de standaard');
+  assert.equal(coerceVis({}).controls, 'buttons', 'standaard zijn het de gewone knoppen');
+  assert.equal(coerceVis({ controls: 'tuner' }).controls, 'tuner');
+  assert.equal(coerceVis({ controls: 'buttons' }).controls, 'buttons');
+  assert.equal(coerceVis({ controls: 'nee' }).controls, 'buttons', 'een onbekende waarde wordt de standaard');
+  assert.equal(coerceVis({ tuner: true }).controls, 'buttons', 'de oude aan/uit-schakelaar van de tuner (1.9.0) telt niet meer mee');
+  assert.equal('tuner' in coerceVis({ tuner: true }), false, 'het oude veld wordt niet meer bewaard');
 });
 
 test('visualizer: {tijd} wordt de lokale tijd, in 24- of 12-uurs notatie', async () => {
