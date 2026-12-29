@@ -7,6 +7,13 @@ Release, and the web app shows them under Settings at "Update available", in the
 Per versie een kopje `## <versienummer>` met een opsomming, in twee talen. De GitHub Action zet de regels in de GitHub
 Release, en de webapp toont ze onder Instellingen bij "Update beschikbaar", in de taal van de bezoeker.
 
+## 1.5.0
+### English
+- New: new look for the tuner: a graphite front in a wooden frame, dark glass with green illumination, copper button rims and a cyan pointer and needle. The ring around the push button while connecting is now green. It works the same; the look is fixed and has no setting
+
+### Nederlands
+- Nieuw: nieuw uiterlijk voor de tuner: een graphiet frontje in een houten rand, donker glas met groene verlichting, koperen knoprandjes en een cyaan wijzer en naald. De ring om de drukknop tijdens het verbinden is nu groen. De werking is hetzelfde; het uiterlijk is vast en heeft geen instelling
+
 ## 1.4.0
 ### English
 - New: Settings > Display > "Playback controls": choose between the standard buttons (previous station, play/pause, next station) and the tuner. The tuner then takes the place of the buttons. The default is the standard buttons

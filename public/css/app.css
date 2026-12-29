@@ -317,44 +317,47 @@ pre.pwbox { font-size: 18px; text-align: center; letter-spacing: .5px; padding: 
 }
 /* ---------- tuner (Idee 46): glazen schaal, metalen knop, naaldmeter en FM/DAB+ in een jaren-70 hifi-stijl, boven de onderbalk ---------- */
 .tuner { position: relative; margin: 0 auto 6px; flex: none; }
-.tn { position: absolute; left: 0; top: 0; width: 370px; height: 236px; transform-origin: 0 0; border-radius: 16px; background: linear-gradient(#1b1008, #0d0804); border: 1px solid #4a3418; box-shadow: inset 0 0 18px #000, 0 0 0 2px #0a0a14, 0 0 22px rgba(255, 150, 40, .18); user-select: none; -webkit-user-select: none; touch-action: none; }
-.tn-bands { position: absolute; top: 8px; left: 14px; display: flex; gap: 6px; }
-.tn-band { font-size: 11px; font-weight: 700; letter-spacing: .1em; line-height: 1.3; padding: 2px 9px; border-radius: 9px; border: 1px solid #6b4a22; color: #8a6a3c; }
-.tn-band[aria-pressed="true"] { background: #ffb04a; color: #2a1604; border-color: #ffb04a; box-shadow: 0 0 10px rgba(255, 176, 74, .6); }
+/* Uiterlijk (Idee 48, variant C): graphiet frontje met een houten rand, donker glas met groene verlichting, koperen knoprandjes en een cyaan wijzer. */
+.tn { position: absolute; left: 0; top: 0; box-sizing: border-box; width: 382px; height: 248px; transform-origin: 0 0; border-radius: 16px; border: 7px solid transparent; background: linear-gradient(#2a2a30, #17171c 60%, #111115) padding-box, repeating-linear-gradient(0deg, rgba(40, 16, 4, 0) 0 2px, rgba(40, 16, 4, .2) 2px 3px, rgba(255, 205, 150, .07) 3px 5px, rgba(40, 16, 4, .1) 5px 6px) border-box, repeating-linear-gradient(0deg, rgba(255, 220, 170, .05) 0 11px, rgba(40, 16, 4, .14) 11px 13px) border-box, linear-gradient(180deg, #b27441 0%, #8f5529 38%, #a76a39 66%, #7a4421 100%) border-box; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .75), inset 0 3px 9px rgba(0, 0, 0, .8), 0 0 0 1px #1a0d05, 0 8px 20px rgba(0, 0, 0, .65); user-select: none; -webkit-user-select: none; touch-action: none; }
+.tn-bands { position: absolute; top: 9px; left: 14px; display: flex; gap: 6px; }
+.tn-band { position: relative; font-size: 11px; font-weight: 700; letter-spacing: .1em; line-height: 1.3; padding: 3px 10px 3px 20px; border-radius: 10px; border: 1px solid #b8723f; background: linear-gradient(#34312e, #17151a); color: #b58a6a; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), 0 1px 2px rgba(0, 0, 0, .5); }
+.tn-band:before { content: ""; position: absolute; left: 7px; top: 50%; width: 6px; height: 6px; margin-top: -3px; border-radius: 50%; background: #12301f; box-shadow: inset 0 1px 1px #000; }
+.tn-band[aria-pressed="true"] { color: #86ffb4; text-shadow: 0 0 7px #86ffb4; }
+.tn-band[aria-pressed="true"]:before { background: #69ff9f; box-shadow: 0 0 8px 1px #69ff9f; }
 .tn-band:focus-visible, .tn-arrow:focus-visible, .tn-knob:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.tn-lamp { position: absolute; top: 13px; right: 14px; font-size: 10px; letter-spacing: .1em; color: #8a6a3c; }
-.tn-lamp u { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #4a2a14; margin-right: 4px; text-decoration: none; vertical-align: -1px; }
-.tn-lamp.on { color: #c79a5c; }
-.tn-lamp.on u { background: #ff7a3a; box-shadow: 0 0 8px #ff7a3a; }
-.tn-glass { position: absolute; left: 12px; right: 12px; top: 38px; height: 78px; border-radius: 8px; background: linear-gradient(#3a2410 0%, #241508 40%, #2b1a0b 100%); box-shadow: inset 0 0 14px #000; overflow: hidden; cursor: ew-resize; }
-.tn-glass:after { content: ""; position: absolute; inset: 0; background: linear-gradient(120deg, rgba(255, 200, 120, .16), transparent 35%); pointer-events: none; }
-.tn-glass svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.tn-ptr { position: absolute; top: 0; bottom: 0; left: 0; width: 2.2px; margin-left: -1.1px; background: #ff3b2f; box-shadow: 0 0 7px 2px rgba(255, 59, 47, .45); pointer-events: none; will-change: transform; }
+.tn-lamp { position: absolute; top: 13px; right: 14px; font-size: 10px; font-weight: 700; letter-spacing: .12em; color: #7a6354; }
+.tn-lamp u { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #12301f; margin-right: 5px; text-decoration: none; vertical-align: -1px; }
+.tn-lamp.on { color: #d9b8a0; }
+.tn-lamp.on u { background: #69ff9f; box-shadow: 0 0 8px #69ff9f; }
+.tn-glass { position: absolute; left: 12px; right: 12px; top: 38px; height: 78px; border-radius: 8px; background: linear-gradient(#071611, #030a08 55%, #06110c); box-shadow: inset 0 0 0 1px #2f6a50, inset 0 0 18px #000, 0 1px 0 rgba(255, 255, 255, .18); overflow: hidden; cursor: ew-resize; }
+.tn-glass:after { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, rgba(255, 255, 255, .1), transparent 34%); pointer-events: none; }
+.tn-glass svg { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 0 3px rgba(134, 255, 180, .55)); }
+.tn-ptr { position: absolute; top: 0; bottom: 0; left: 0; width: 2px; margin-left: -1px; background: #58e0f5; box-shadow: 0 0 7px 2px rgba(88, 224, 245, .45); pointer-events: none; will-change: transform; }
 .tn-row { position: absolute; left: 0; right: 0; top: 124px; height: 104px; }
 .tn-vu { position: absolute; left: 8px; top: 10px; width: 96px; height: 68px; }
 .tn-vu svg { width: 96px; height: 68px; }
 .tn-knob { position: absolute; left: 50%; top: 6px; margin-left: -45px; width: 90px; height: 90px; border-radius: 50%; cursor: grab; touch-action: none; }
 .tn-knob:active { cursor: grabbing; }
-.tn-arrow { position: absolute; top: 38px; width: 26px; height: 26px; border-radius: 50%; border: 1px solid #6b4a22; display: flex; align-items: center; justify-content: center; color: #ffb04a; background: #150d06; }
-.tn-arrow:hover { border-color: #ffb04a; }
-.tn-arrow svg { width: 14px; height: 14px; }
+.tn-arrow { position: absolute; top: 38px; width: 26px; height: 26px; border-radius: 50%; border: 1px solid #b8723f; display: flex; align-items: center; justify-content: center; color: #86ffb4; background: linear-gradient(#34312e, #17151a); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), 0 2px 3px rgba(0, 0, 0, .55); }
+.tn-arrow:hover { border-color: #e09660; }
+.tn-arrow svg { width: 14px; height: 14px; filter: drop-shadow(0 0 4px rgba(134, 255, 180, .8)); }
 .tn-arrow.l { left: 108px; }
 .tn-arrow.r { right: 108px; }
-.tn-stn { position: absolute; right: 12px; top: 14px; width: 92px; text-align: right; pointer-events: none; }
-.tn-stn .n { font-size: 14px; font-weight: 700; color: #ffe0b0; line-height: 1.12; overflow: hidden; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-.tn-stn .g { font-family: 'DejaVu Sans Mono', ui-monospace, monospace; font-size: 11px; color: #a77c44; margin-top: 4px; white-space: nowrap; }
+.tn-stn { position: absolute; right: 8px; top: 16px; box-sizing: border-box; width: 96px; padding: 6px 7px 7px; border-radius: 7px; background: #04120b; box-shadow: inset 0 0 0 1px #2f6a50, inset 0 0 10px #000, 0 1px 0 rgba(255, 255, 255, .2); text-align: right; pointer-events: none; }
+.tn-stn .n { font-size: 14px; font-weight: 700; color: #86ffb4; text-shadow: 0 0 8px rgba(134, 255, 180, .8); line-height: 1.12; overflow: hidden; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.tn-stn .g { font-family: 'DejaVu Sans Mono', ui-monospace, monospace; font-size: 10.5px; color: #3fb07a; margin-top: 4px; white-space: nowrap; }
 
 /* de drukknop in het midden van de draaiknop (pauzeren en hervatten); de tuner komt in de plaats van de knoppen */
 .tn-cap { position: absolute; left: 50%; top: 36px; width: 30px; height: 30px; margin-left: -15px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; touch-action: manipulation; background: radial-gradient(circle at 38% 30%, #fdfdfe, #cfd2d8 52%, #8f929c); box-shadow: inset 0 -2px 3px rgba(0, 0, 0, .4), inset 0 1px 1px #fff, 0 1px 3px rgba(0, 0, 0, .55), 0 0 0 1px rgba(0, 0, 0, .4); }
 .tn-cap:before { content: ""; position: absolute; inset: -8px; border-radius: 50%; }
 .tn-cap svg { filter: drop-shadow(0 1px 0 rgba(255, 255, 255, .9)); }
 .tn-cap:active { transform: translateY(1px) scale(.96); box-shadow: inset 0 2px 3px rgba(0, 0, 0, .45), 0 0 0 1px rgba(0, 0, 0, .4); }
-.tn-cap.busy { box-shadow: inset 0 -2px 3px rgba(0, 0, 0, .4), inset 0 1px 1px #fff, 0 0 0 2px #ffb04a, 0 0 12px 3px rgba(255, 176, 74, .85); }
+.tn-cap.busy { box-shadow: inset 0 -2px 3px rgba(0, 0, 0, .4), inset 0 1px 1px #fff, 0 0 0 2px #69ff9f, 0 0 12px 3px rgba(105, 255, 159, .8); }
 .tn-cap:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .pp.ctl-tuner .ctl { display: none; }
 /* de metalen knop: het licht staat stil, alleen de ribbels en de streep draaien mee */
 .kn { position: relative; width: 90px; height: 90px; border-radius: 50%; filter: drop-shadow(0 7px 5px rgba(0, 0, 0, .8)) drop-shadow(0 1px 1px rgba(0, 0, 0, .9)); }
-.kn .well { position: absolute; inset: -6px; border-radius: 50%; background: radial-gradient(circle at 50% 58%, #000 55%, #1c130a 100%); box-shadow: inset 0 4px 7px #000, 0 1px 0 rgba(255, 200, 120, .28); }
+.kn .well { position: absolute; inset: -6px; border-radius: 50%; background: radial-gradient(circle at 50% 58%, #000 55%, #1b1b20 100%); box-shadow: inset 0 4px 7px #000, 0 1px 0 rgba(255, 255, 255, .32); }
 .kn .metal { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0) 62%, rgba(0, 0, 0, .38) 100%), conic-gradient(from 0deg, #d9dbe1, #8a8e98 10%, #f5f6f8 22%, #7a7e89 34%, #e2e4e9 46%, #979aa4 58%, #fafafb 70%, #80848e 82%, #d9dbe1); box-shadow: 0 0 0 1px #0c0c10, inset 0 3px 3px rgba(255, 255, 255, .85), inset 0 -4px 6px rgba(0, 0, 0, .55); }
 .kn .rot { position: absolute; inset: 0; border-radius: 50%; will-change: transform; }
 .kn .flutes { position: absolute; inset: 0; border-radius: 50%; background: repeating-conic-gradient(rgba(0, 0, 0, .42) 0 1.6deg, rgba(255, 255, 255, .16) 1.6deg 3.2deg, rgba(0, 0, 0, 0) 3.2deg 6deg); -webkit-mask: radial-gradient(circle, transparent 0 67%, #000 69%, #000 97%, transparent 100%); mask: radial-gradient(circle, transparent 0 67%, #000 69%, #000 97%, transparent 100%); }

@@ -13,14 +13,18 @@ import {
 } from '../dial.js';
 
 const NS = 'http://www.w3.org/2000/svg';
-const DESIGN_W = 370;       // het ontwerp is 370 x 236 beeldpunten en wordt als geheel geschaald
-const DESIGN_H = 236;
+const DESIGN_W = 382;       // het ontwerp is 382 x 248 beeldpunten (met de houten rand) en wordt als geheel geschaald
+const DESIGN_H = 248;
 const GLASS_W = 346;
 const GLASS_H = 78;
 const MARGIN = 14;          // lege rand links en rechts in de schaal
 const SPAN = GLASS_W - 2 * MARGIN;
-const AMBER = '#ffb04a';
-const AMBER_SOFT = '#ffc77a';
+const GLOW = '#86ffb4';         // groene verlichting van de schaal
+const GLOW_DIM = '#3fb07a';
+const GLASS_LINE = '#2f6a50';
+const CHIP = '#0a2217';
+const CHIP_LINE = '#2f7a57';
+const POINTER = '#58e0f5';       // de wijzer en de naald zijn cyaan
 
 /** Een SVG-element bouwen (zonder innerHTML). */
 function s(tag, attrs, ...children) {
@@ -44,24 +48,24 @@ function buildScale(band, entries, favorites, currentId) {
       const half = slot % 20 === 0;           // 87,5 MHz = plek 0
       const x = sx(fraction('fm', slot));
       svg.append(s('line', {
-        x1: x, x2: x, y1: base, y2: base - (whole ? 16 : half ? 10 : 4), stroke: AMBER,
+        x1: x, x2: x, y1: base, y2: base - (whole ? 16 : half ? 10 : 4), stroke: GLOW,
         'stroke-opacity': whole ? 0.95 : half ? 0.7 : 0.38, 'stroke-width': whole ? 1.4 : 1
       }));
     }
     for (let slot = 10; slot < FM_SLOTS; slot += 40) {   // 88, 90, ... 108
-      svg.append(s('text', { x: sx(fraction('fm', slot)), y: GLASS_H - 24, fill: AMBER_SOFT, 'font-size': 10, 'text-anchor': 'middle', 'font-family': font }, String(88 + (slot - 10) / 20)));
+      svg.append(s('text', { x: sx(fraction('fm', slot)), y: GLASS_H - 24, fill: GLOW, 'font-size': 10, 'text-anchor': 'middle', 'font-family': font }, String(88 + (slot - 10) / 20)));
     }
   } else {
     DAB_BLOCKS.forEach(([label], block) => {
       const x = sx(fraction('dab', block * DAB_PER_BLOCK + (DAB_PER_BLOCK - 1) / 2));
       const labelled = label.endsWith('A') || block === DAB_BLOCKS.length - 1;   // 5A, 6A ... 13A en het laatste blok
-      svg.append(s('line', { x1: x, x2: x, y1: base, y2: base - (labelled ? 16 : 7), stroke: AMBER, 'stroke-opacity': labelled ? 0.95 : 0.5, 'stroke-width': labelled ? 1.4 : 1 }));
-      if (labelled) svg.append(s('text', { x, y: GLASS_H - 24, fill: AMBER_SOFT, 'font-size': 10, 'text-anchor': block === DAB_BLOCKS.length - 1 ? 'end' : 'middle', 'font-family': font }, label));
+      svg.append(s('line', { x1: x, x2: x, y1: base, y2: base - (labelled ? 16 : 7), stroke: GLOW, 'stroke-opacity': labelled ? 0.95 : 0.5, 'stroke-width': labelled ? 1.4 : 1 }));
+      if (labelled) svg.append(s('text', { x, y: GLASS_H - 24, fill: GLOW, 'font-size': 10, 'text-anchor': block === DAB_BLOCKS.length - 1 ? 'end' : 'middle', 'font-family': font }, label));
     });
   }
   if (entries.length) {
     svg.append(s('path', {
-      d: entries.map((e) => `M${sx(e.x).toFixed(1)} 20V${GLASS_H - 28}`).join(''), stroke: AMBER, 'stroke-opacity': 0.3,
+      d: entries.map((e) => `M${sx(e.x).toFixed(1)} 20V${GLASS_H - 28}`).join(''), stroke: GLOW, 'stroke-opacity': 0.3,
       'stroke-dasharray': '2 2', 'stroke-width': 1, fill: 'none'
     }));
   }
@@ -74,8 +78,8 @@ function buildScale(band, entries, favorites, currentId) {
     placed.push(x);
     const on = e.id === currentId;
     svg.append(
-      s('rect', { x: x - 11, y: 3, width: 22, height: 13, rx: 3, fill: on ? AMBER : '#3d2a12', stroke: '#7a5528' }),
-      s('text', { x, y: 13, 'font-size': 8, 'font-weight': 700, 'text-anchor': 'middle', fill: on ? '#2a1604' : AMBER_SOFT, 'font-family': font }, shortName(e.name)));
+      s('rect', { x: x - 11, y: 3, width: 22, height: 13, rx: 3, fill: on ? GLOW : CHIP, stroke: on ? GLOW : CHIP_LINE }),
+      s('text', { x, y: 13, 'font-size': 8, 'font-weight': 700, 'text-anchor': 'middle', fill: on ? '#03160d' : GLOW_DIM, 'font-family': font }, shortName(e.name)));
   }
   return svg;
 }
@@ -91,32 +95,32 @@ function buildMeter() {
   const svg = s('svg', { viewBox: `0 0 ${METER.w} ${METER.h}`, width: METER.w, height: METER.h, role: 'img' });
   const label = s('title', {}, '');
   svg.append(label,
-    s('defs', {}, s('linearGradient', { id: 'tn-mg', x1: 0, y1: 0, x2: 1, y2: 1 }, s('stop', { offset: 0, 'stop-color': '#3a2410' }), s('stop', { offset: 1, 'stop-color': '#1d1107' }))),
-    s('rect', { x: 1, y: 1, width: METER.w - 2, height: METER.h - 2, rx: 8, fill: 'url(#tn-mg)', stroke: '#6b4a22' }),
-    s('rect', { x: 1, y: 1, width: METER.w - 2, height: (METER.h - 2) / 2, rx: 8, fill: 'rgba(255,200,120,.07)' }));
+    s('defs', {}, s('linearGradient', { id: 'tn-mg', x1: 0, y1: 0, x2: 1, y2: 1 }, s('stop', { offset: 0, 'stop-color': '#071611' }), s('stop', { offset: 1, 'stop-color': '#030a08' }))),
+    s('rect', { x: 1, y: 1, width: METER.w - 2, height: METER.h - 2, rx: 8, fill: 'url(#tn-mg)', stroke: GLASS_LINE }),
+    s('rect', { x: 1, y: 1, width: METER.w - 2, height: (METER.h - 2) / 2, rx: 8, fill: 'rgba(255,255,255,.07)' }));
   const point = (v, r) => [METER_CX + Math.sin(meterAngle(v)) * r, METER_CY - Math.cos(meterAngle(v)) * r];
   const [x0, y0] = point(0, METER_R);
   const [xr, yr] = point(0.8, METER_R);
   const [x1, y1] = point(1, METER_R);
   svg.append(
-    s('path', { d: `M${x0} ${y0} A${METER_R} ${METER_R} 0 0 1 ${xr} ${yr}`, fill: 'none', stroke: AMBER_SOFT, 'stroke-opacity': 0.7, 'stroke-width': 1.2 }),
+    s('path', { d: `M${x0} ${y0} A${METER_R} ${METER_R} 0 0 1 ${xr} ${yr}`, fill: 'none', stroke: GLOW, 'stroke-opacity': 0.7, 'stroke-width': 1.2 }),
     s('path', { d: `M${xr} ${yr} A${METER_R} ${METER_R} 0 0 1 ${x1} ${y1}`, fill: 'none', stroke: '#ff5a3a', 'stroke-width': 2.6 }));
   for (let i = 0; i <= 10; i++) {
     const major = i % 2 === 0;
     const red = i >= 8;
     const [ax, ay] = point(i / 10, METER_R);
     const [bx, by] = point(i / 10, METER_R - (major ? 9 : 5));
-    svg.append(s('line', { x1: ax, y1: ay, x2: bx, y2: by, stroke: red ? '#ff5a3a' : AMBER_SOFT, 'stroke-width': major ? 1.3 : 0.9 }));
+    svg.append(s('line', { x1: ax, y1: ay, x2: bx, y2: by, stroke: red ? '#ff5a3a' : GLOW, 'stroke-width': major ? 1.3 : 0.9 }));
     if (major) {
       const [tx, ty] = point(i / 10, METER_R - 17);
-      svg.append(s('text', { x: tx, y: ty + 3, 'font-size': 8, 'text-anchor': 'middle', fill: red ? '#ff8a6a' : AMBER_SOFT, 'font-family': "Roboto Condensed, 'Liberation Sans Narrow', sans-serif" }, String(i)));
+      svg.append(s('text', { x: tx, y: ty + 3, 'font-size': 8, 'text-anchor': 'middle', fill: red ? '#ff8a6a' : GLOW_DIM, 'font-family': "Roboto Condensed, 'Liberation Sans Narrow', sans-serif" }, String(i)));
     }
   }
-  const caption = s('text', { x: 9, y: METER.h - 6, 'font-size': 6.5, 'letter-spacing': 0.8, fill: '#a77c44', 'font-family': 'Roboto, sans-serif' }, '');
+  const caption = s('text', { x: 9, y: METER.h - 6, 'font-size': 6.5, 'letter-spacing': 0.8, fill: GLOW_DIM, 'font-family': 'Roboto, sans-serif' }, '');
   const tipY = METER_CY - (METER_R + 2);
   const needle = s('g', {},
     s('line', { x1: METER_CX, y1: METER_CY, x2: METER_CX, y2: tipY, stroke: '#000', 'stroke-opacity': 0.5, 'stroke-width': 3, transform: 'translate(1.5 1.5)' }),
-    s('line', { x1: METER_CX, y1: METER_CY, x2: METER_CX, y2: tipY, stroke: '#ff4a2a', 'stroke-width': 1.8, 'stroke-linecap': 'round' }));
+    s('line', { x1: METER_CX, y1: METER_CY, x2: METER_CX, y2: tipY, stroke: POINTER, 'stroke-width': 1.8, 'stroke-linecap': 'round' }));
   svg.append(caption, needle, s('circle', { cx: METER_CX, cy: METER_CY, r: 5, fill: '#2a2a30', stroke: '#8d8d96' }));
   return { svg, needle, caption, label };
 }
@@ -346,7 +350,7 @@ export function createTuner() {
       cap.setAttribute('data-glyph', glyph);
       cap.replaceChildren(capGlyph(playing));
     }
-    cap.classList.toggle('busy', state.status === 'loading');   // amber ring terwijl er verbonden wordt
+    cap.classList.toggle('busy', state.status === 'loading');   // groene ring terwijl er verbonden wordt
     cap.setAttribute('aria-label', playing ? tr('Pauze', 'Pause') : tr('Afspelen', 'Play'));
     meter.label.textContent = tr('Signaalsterkte', 'Signal strength');
     meter.caption.textContent = tr('SIGNAAL', 'SIGNAL');
@@ -396,7 +400,7 @@ export function createTuner() {
     knob.setAttribute('aria-valuenow', String(Math.round(p * 100)));
   }
 
-  /** Het ontwerp (370 x 236) schalen naar de ruimte: de breedte van het scherm en niet meer dan 45 % van de hoogte. */
+  /** Het ontwerp (382 x 248) schalen naar de ruimte: de breedte van het scherm en niet meer dan 45 % van de hoogte. */
   function fit(width, height) {
     if (!width || !height) return;
     const scale = clamp(Math.min(1.15, (width - 28) / DESIGN_W, (height * 0.45) / DESIGN_H), 0.5, 1.15);
